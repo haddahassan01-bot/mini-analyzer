@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Text Analyzer</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      background: #2563eb;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      font-size: 1rem;
+      margin: 12px 0;
+      box-sizing: border-box;
+    }
+    button {
+      background: #0f172a;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #334155; }
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Mini Text Analyzer</h1>
+    <span id="version-badge" class="badge">loading...</span>
+  </div>
+
+  <textarea id="input-text" placeholder="Write some text here..."></textarea>
+  <button id="analyze-btn">Analyze Text</button>
+
+  <div id="result" class="result"></div>
+
+  <script>
+    // 1. جيب رقم النسخة من GET /health أول ما تتحل الصفحة
+    fetch("/health")
+      .then((res) => res.json())
+      .then((data) => {
+        document.getElementById("version-badge").textContent = data.version;
+      });
+
+    // 2. صيفط النص لـ POST /analyze ملي نبركو على الزر
+    document.getElementById("analyze-btn").addEventListener("click", async () => {
+      const text = document.getElementById("input-text").value;
+      const res = await fetch("/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+
+      const resultBox = document.getElementById("result");
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `
+        <p><strong>Words:</strong> ${data.word_count}</p>
+        <p><strong>Characters:</strong> ${data.char_count}</p>
+        <p><strong>Lines:</strong> ${data.line_count}</p>
+        <p><small>Served by version: ${data.version}</small></p>
+      `;
+    });
+  </script>
+</body>
+</html>
